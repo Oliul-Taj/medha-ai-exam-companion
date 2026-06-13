@@ -6,6 +6,24 @@ Built in June 2026.
 
 The source code and project documents are not public because this work was done for someone else. This repo only shows what the project does, my part in it and some images.
 
+## Screens
+| Dashboard | Past paper library | Question generator |
+|---|---|---|
+| ![](images/dashboard.png) | ![](images/past-paper-library.png) | ![](images/question-generator.png) |
+
+| AI tutor chat | Answer script evaluator | Virtual lab |
+|---|---|---|
+| ![](images/ai-tutor-chat.png) | ![](images/answer-script-evaluator.png) | ![](images/virtual-lab.png) |
+
+The screenshots come from a local build of the prototype.
+
+- Dashboard: practice accuracy, exam countdown, streak, a focus timer and a study planner
+- Past paper library: board questions filtered by curriculum, subject and level
+- Question generator: AI-made board-style questions by subject, chapter and difficulty
+- AI tutor chat: answers in English, Bangla or Banglish
+- Answer script evaluator: checks typed or handwritten answers against the marking scheme
+- Virtual lab: simulated science experiments such as acid-base titration
+
 ## What's in it
 - Quizzes and board-question practice for NCTB SSC/HSC and English-medium O/A-Level
 - AI tutor that explains answers and generates questions (Gemini API, called from the server so the key stays off the client)
