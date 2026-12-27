@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: medha
+      POSTGRES_USER: medha
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medha"]
+      interval: 5s
+      retries: 10
+  backend:
+    build: ./backend
+    environment:
+      MEDHA_ENV: production
+      DATABASE_URL: postgresql+psycopg://medha:${POSTGRES_PASSWORD}@postgres:5432/medha
+      MEDHA_JWT_SECRET: ${MEDHA_JWT_SECRET:?set it (32+ characters)}
+      MEDHA_FIELD_ENCRYPTION_KEY: ${MEDHA_FIELD_ENCRYPTION_KEY:?set it (32+ characters)}
+      MEDHA_SIGNING_SECRET: ${MEDHA_SIGNING_SECRET:?set it (32+ characters)}
+      MEDHA_ADMIN_EMAIL: ${MEDHA_ADMIN_EMAIL:-}
+      MEDHA_ADMIN_PASSWORD: ${MEDHA_ADMIN_PASSWORD:-}
+    volumes: ["uploads:/app/data"]
+    depends_on:
+      postgres: { condition: service_healthy }
+  frontend:
+    build: ./frontend
+    ports: ["5176:80"]
+    depends_on: [backend]
+volumes:
+  pgdata:
+  uploads:

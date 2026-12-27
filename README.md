@@ -3,13 +3,22 @@
 ![Frontend](https://img.shields.io/badge/Frontend-React%20%2B%20TypeScript%20%2B%20Vite-61DAFB?logo=react&logoColor=black)
 ![Backend](https://img.shields.io/badge/Backend-Node%20%2F%20Express-339933?logo=node.js&logoColor=white)
 ![AI](https://img.shields.io/badge/AI-Gemini%20API-4285F4)
-![Type](https://img.shields.io/badge/Type-Prototype%20Showcase-orange)
+![FastAPI](https://img.shields.io/badge/v2%20Backend-FastAPI-009688?logo=fastapi&logoColor=white)
 
 Medha AI is a study app for students in Bangladesh preparing for SSC and HSC board exams (NCTB curriculum) and O/A Levels. It turns practice into a game with XP, streaks, and a leaderboard, uses Google's Gemini model as a tutor that explains answers, and includes a virtual lab for interactive science experiments. Built as a prototype in Google AI Studio.
 
 Built in June 2026.
 
-> The source code and project documents are not public because this work was done for someone else. This repo shows what the project does, my part in it, and prototype screenshots.
+## v2 Application (`v2/`)
+
+The full-stack v2 implementation is in [`v2/`](v2/): a FastAPI backend and React + TypeScript PWA frontend with board-exam practice, rubric-based written answer evaluation, offline support, teacher/admin workflows, and optional Gemini AI integration.
+
+```bash
+cd v2
+./setup.sh            # local dev run (or: docker compose up --build)
+```
+
+Details, demo roles, and setup instructions are in [`v2/README.md`](v2/README.md) and [`v2/DEVELOPMENT_PLAN.md`](v2/DEVELOPMENT_PLAN.md).
 
 <p align="center">
   <img src="images/dashboard.png" width="800" alt="Medha AI dashboard">
@@ -39,5 +48,7 @@ React, TypeScript, Vite, Node/Express server (`server.ts`), Gemini API.
 ## Repository structure
 ```text
 ├── images/                      # 6 prototype screenshots (dashboard, past papers, tutor, evaluator, lab)
+├── v2/                          # FastAPI + React/TypeScript v2 application
+├── .github/workflows/           # CI workflow for v2
 └── README.md
 ```

@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { font-size: calc(100% * var(--text-scale, 1)); -webkit-text-size-adjust: 100%; }
+  body { @apply bg-bg text-ink font-sans antialiased; line-height: 1.55; margin: 0; }
+  h1, h2, h3 { @apply font-display; line-height: 1.25; text-wrap: balance; }
+  :lang(bn) { line-height: 1.7; }
+  :focus-visible { outline: 3px solid rgb(var(--focus)); outline-offset: 2px; border-radius: 6px; }
+  ::placeholder { color: rgb(var(--muted)); opacity: 1; }
+  dialog { color: inherit; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+  table { font-variant-numeric: tabular-nums; }
+}
+@layer components {
+  .card { @apply bg-surface border border-line rounded-card; }
+  .input { @apply w-full min-h-[46px] rounded-lg border border-muted/60 bg-surface px-3 py-2 text-base text-ink; }
+  .input:hover { @apply border-ink; }
+  .input[aria-invalid="true"] { @apply border-danger; border-width: 2px; }
+  .input:disabled { @apply bg-sunken text-muted; }
+  .toasts:popover-open { @apply fixed inset-x-3 bottom-20 top-auto m-0 flex w-auto flex-col items-center gap-2 overflow-visible border-0 bg-transparent p-0 lg:bottom-6; }
+  .skip { @apply absolute left-2 top-2 z-50 -translate-y-20 rounded bg-ink px-4 py-2 text-surface; }
+  .skip:focus { @apply translate-y-0; }
+}
+[data-motion="off"] *, [data-motion="off"] *::before { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+@media print { .no-print { display: none !important; } body { background: #fff; color: #000; } }
+
+:root {
+  --font-body: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+  --font-display: "Mina", "Hind Siliguri", system-ui, sans-serif;
+  --font-mono: ui-monospace, Consolas, monospace;
+  --radius: 10px;
+  /* Exam booklet: blue ballpoint on white, examiner's red only for marks */
+  --bg: 245 248 253; --surface: 255 255 255; --sunken: 232 238 249; --ink: 18 27 58; --muted: 78 88 120;
+  --line: 207 217 238; --brand: 27 58 143; --on-brand: 255 255 255; --tint: 229 236 252; --accent: 255 221 87;
+  --ok: 10 106 72; --warn: 140 80 0; --danger: 196 22 40; --focus: 235 110 0; --pen: 208 24 44;
+}
+[data-contrast="high"] { --bg: 255 255 255; --sunken: 240 240 240; --ink: 0 0 0; --muted: 40 40 40; --line: 90 90 90; --brand: 0 24 110; --danger: 140 0 0; --warn: 100 50 0; --pen: 160 0 16; }
+.booklet { background-color: rgb(var(--surface)); background-image: linear-gradient(90deg, transparent 51px, rgb(var(--pen) / .45) 51px 52.500px, transparent 52.500px), repeating-linear-gradient(transparent 0 31px, rgb(var(--line)) 31px 32px); background-position: 0 0, 0 8px; }
+.booklet > .lines { line-height: 32px; padding: 8px 16px 8px 64px; }
+.pen { color: rgb(var(--pen)); font-weight: 700; }
+mark { background: linear-gradient(transparent 12%, rgb(var(--accent) / .85) 12% 88%, transparent 88%); color: inherit; border-radius: 2px; }
