@@ -1,16 +1,16 @@
-"""Student side: onboarding, practice, exams, written answers, tutor, labs, progress, plans."""
+"""Student side: onboarding, practice, exams, written answers, tutor, labs, progress, plans.
+
+Request bodies live in app/schemas/study.py; shared helpers live in app/services/study.py."""
 from __future__ import annotations
 
-import hashlib
 import random
-import re
+
 import secrets
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import timedelta
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -23,39 +23,21 @@ from app.core.crypto import sign_token, verify_token
 from app.core.database import get_db, utcnow
 from app.core.files import path_of, save_image
 from app.core.security import roles
-from app.models import Attempt, Cached, Chat, Exam, Flag, Question, Script, Student, Xp
+from app.models import Attempt, Chat, Exam, Flag, Question, Script, Student, Xp
+from app.schemas.study import (LEVELS, SUBJECTS, Answer, AnswersIn, AskIn, ExamIn, FlagIn, ResultIn, SettingsIn,  # noqa: F401
+                               SignupIn, SubmitIn)
 from app.services import gemini, labs, learning, marking
+from app.services.study import CARE as _CARE
+from app.services.study import DISTRESS as _DISTRESS
+from app.services.study import chat as _chat
+from app.services.study import public_question as _public
+from app.services.study import reply as _reply
+from app.services.study import script_out, settle  # noqa: F401  (used by routers/teach.py)
 from app.services.notes import search
 
 router = APIRouter(tags=["Study"])
-LEVELS = {"ssc": ("SSC", "এসএসসি"), "hsc": ("HSC", "এইচএসসি"), "olevel": ("O Level", "ও লেভেল")}
-SUBJECTS = {"physics": ("Physics", "পদার্থবিজ্ঞান"), "chemistry": ("Chemistry", "রসায়ন"), "maths": ("Maths", "গণিত")}
 
 
-class SignupIn(BaseModel):
-    full_name: str = Field(min_length=2, max_length=160)
-    email: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", max_length=200)
-    password: str = Field(min_length=8, max_length=200)
-    level: str
-    subjects: list[str] = Field(min_length=1)
-    exam_date: date | None = None
-    under_18: bool
-    guardian_contact: str | None = Field(None, max_length=120)
-    guardian_agrees: bool = False
-
-    @field_validator("level")
-    @classmethod
-    def _l(cls, v):
-        if v not in LEVELS:
-            raise ValueError("choose a level")
-        return v
-
-    @field_validator("subjects")
-    @classmethod
-    def _s(cls, v):
-        if any(x not in SUBJECTS for x in v):
-            raise ValueError("choose from the list")
-        return sorted(set(v))
 
 
 @router.get("/catalogue")
@@ -90,13 +72,6 @@ def me(user: User = Depends(roles("student")), db: Session = Depends(get_db)) ->
     return db.get(Student, user.id)
 
 
-def _public(q: Question, with_answer: bool) -> dict:
-    hide = () if with_answer else ("why", "trap", "model")
-    out = {"id": q.id, "subject": q.subject, "topic": q.topic, "kind": q.kind, "difficulty": q.difficulty, "marks": q.marks,
-           "en": {k: v for k, v in q.en.items() if k not in hide}, "bn": {k: v for k, v in q.bn.items() if k not in hide}}
-    if with_answer:
-        out |= {"answer": q.answer, "rubric": [{k: p[k] for k in ("id", "marks", "en", "bn")} for p in q.rubric] if q.rubric else None}
-    return out
 
 
 # --- Home and settings -----------------------------------------------------------------------
@@ -113,12 +88,6 @@ def home(s: Student = Depends(me), db: Session = Depends(get_db)):
             "waiting": db.scalar(select(func.count()).select_from(Script).where(Script.user_id == s.user_id, Script.status == "review"))}
 
 
-class SettingsIn(BaseModel):
-    nickname: str = Field(min_length=1, max_length=40)
-    level: str
-    subjects: list[str] = Field(min_length=1)
-    exam_date: date | None = None
-    on_board: bool
 
 
 @router.put("/settings")
@@ -137,14 +106,8 @@ def practice(subject: str, topic: str = "", count: int = 10, s: Student = Depend
     return [_public(q, True) for q in learning.pick(db, s, subject, topic, max(1, min(count, 20)))]
 
 
-class Answer(BaseModel):
-    id: str = Field(min_length=8, max_length=40)
-    question_id: str
-    chosen: int = Field(ge=0, le=5)
 
 
-class AnswersIn(BaseModel):
-    answers: list[Answer] = Field(max_length=200)
 
 
 @router.post("/practice/answers")
@@ -165,9 +128,6 @@ def answers(body: AnswersIn, s: Student = Depends(me), db: Session = Depends(get
 
 
 # --- Timed exam ------------------------------------------------------------------------------
-class ExamIn(BaseModel):
-    subject: str
-    count: int = Field(8, ge=4, le=20)
 
 
 @router.post("/exams", status_code=201)
@@ -182,8 +142,6 @@ def start_exam(body: ExamIn, s: Student = Depends(me), db: Session = Depends(get
     return {"id": e.id, "ends_at": e.ends_at, "seconds": 75 * len(chosen), "questions": [_public(q, False) for q in chosen]}
 
 
-class SubmitIn(BaseModel):
-    answers: dict[str, int]
 
 
 @router.post("/exams/{exam_id}/submit")
@@ -209,11 +167,6 @@ def submit_exam(exam_id: str, body: SubmitIn, s: Student = Depends(me), db: Sess
 
 
 # --- Written answers -------------------------------------------------------------------------
-def script_out(db: Session, x: Script) -> dict:
-    by_id = {p["id"]: p for p in x.question.rubric}
-    return {"id": x.id, "question": _public(x.question, x.status != "review" or bool(x.points)), "text": x.text, "has_photo": bool(x.photo), "status": x.status, "marks": x.marks,
-            "confidence": x.confidence, "engine": x.engine, "comment": x.comment, "created_at": x.created_at,
-            "points": [{**p, "en": by_id[p["id"]]["en"], "bn": by_id[p["id"]]["bn"]} for p in x.points if p["id"] in by_id]}
 
 
 @router.get("/written")
@@ -254,14 +207,6 @@ def submit_written(question_id: str, text: str = Form("", max_length=6000), phot
     return script_out(db, x)
 
 
-def settle(db: Session, x: Script) -> None:
-    """Counts the result towards progress once it is trusted, and again if a teacher changes it."""
-    a, score = db.get(Attempt, x.id), x.marks / x.question.marks
-    if a:
-        a.score = score
-    else:
-        db.add(Attempt(id=x.id, user_id=x.user_id, question_id=x.question_id, topic=x.question.topic, subject=x.question.subject, score=score, mode="written"))
-    learning.award(db, x.user_id, f"w:{x.question_id}", 10 + 10 * x.marks)
 
 
 @router.post("/scripts/{script_id}/ask-teacher")
@@ -284,18 +229,10 @@ def script_photo(script_id: str, user: User = Depends(roles("student", "teacher"
 
 
 # --- Tutor -----------------------------------------------------------------------------------
-_DISTRESS = re.compile(r"kill myself|suicid|end my life|want to die|hurt myself|self.?harm|আত্মহত্যা|মরে যেতে|মরতে চাই|নিজেকে শেষ|more jete chai|morte chai", re.I)
-_CARE = {"en": "I'm really glad you told me. What you're feeling matters much more than any exam. Please talk to someone you trust right now: a parent, a relative, a teacher or a friend. If you might be in danger, call 999. Are you safe at this moment, and is someone near you?",
-         "bn": "আমাকে বলেছ, ভালো করেছ। তোমার কষ্টটা যেকোনো পরীক্ষার চেয়ে অনেক বেশি জরুরি। এখনই বিশ্বাস করো এমন কারও সঙ্গে কথা বলো: মা-বাবা, আত্মীয়, শিক্ষক বা বন্ধু। বিপদ মনে হলে ৯৯৯-এ ফোন করো। এই মুহূর্তে তুমি কি নিরাপদ? কাছে কেউ আছে?"}
 
 
-class AskIn(BaseModel):
-    text: str = Field(min_length=1, max_length=800)
-    lang: str = Field("en", pattern="^(en|bn)$")
 
 
-def _chat(c: Chat) -> dict:
-    return {"id": c.id, "role": c.role, "text": c.text, "sources": c.sources, "at": c.at}
 
 
 @router.get("/tutor")
@@ -333,23 +270,6 @@ def ask(body: AskIn, s: Student = Depends(me), db: Session = Depends(get_db)):
     return {"messages": [_chat(q), _chat(a)], "quota": learning.quota(db, s)["tutor"]}
 
 
-def _reply(db: Session, s: Student, body: AskIn, notes: list[dict], history: list[dict]) -> str:
-    if gemini.enabled():
-        key = hashlib.sha256(f"{gemini.MODEL}|{s.level}|{body.lang}|{' '.join(body.text.lower().split())}".encode()).hexdigest()
-        hit = db.get(Cached, key) if not history else None  # only a first question means the same for everyone
-        if hit:
-            hit.hits += 1
-            return hit.value["text"]
-        out = gemini.tutor(body.text, history, [{"topic": n["topic_en"], "text": n[body.lang]} for n in notes], s.level, "Bangla" if body.lang == "bn" else "English")
-        if out:
-            learning.add_cost(db, s, "tutor", out[1])
-            if not history:
-                db.merge(Cached(key=key, value={"text": out[0]}))
-            return out[0]
-    if not notes:
-        return "আমার নোটে এটি নেই। পদার্থবিজ্ঞান, রসায়ন বা গণিতের একটি বিষয় নিয়ে জিজ্ঞেস করো, যেমন: “টাইট্রেশন কীভাবে করব?”" if body.lang == "bn" else "My notes do not cover that. Ask me about a physics, chemistry or maths topic, for example: “How do I do a titration calculation?”"
-    n = notes[0]
-    return f"{n[body.lang]}\n\n{n['ask_' + body.lang]}"
 
 
 # --- Virtual labs ----------------------------------------------------------------------------
@@ -358,8 +278,6 @@ def lab_setup(lab: str, s: Student = Depends(me)):
     return labs.setup(lab, s.user_id, learning.today())
 
 
-class ResultIn(BaseModel):
-    value: float
 
 
 @router.post("/labs/{lab}/result")
@@ -404,8 +322,6 @@ def progress(token: str, db: Session = Depends(get_db)):
             "days_active": db.scalar(select(func.count(Xp.day.distinct())).where(Xp.user_id == s.user_id, Xp.day > since)), "subjects": [{"subject": k, "answers": len(v), "score": round(sum(v) / len(v), 2)} for k, v in sorted(by.items())]}
 
 
-class FlagIn(BaseModel):
-    note: str = Field(min_length=3, max_length=500)
 
 
 @router.post("/questions/{question_id}/flag", status_code=201)

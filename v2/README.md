@@ -1,6 +1,6 @@
 # Medha AI v2
 
-Exam practice for SSC, HSC and O Level: adaptive questions, written answers marked point by point with a teacher as backup, a tutor that answers from notes, and five virtual labs. The June 2026 prototype is in `../v1/`. Scope and design: [DEVELOPMENT_PLAN.md](./DEVELOPMENT_PLAN.md).
+Exam practice for SSC, HSC and O Level: adaptive questions, written answers marked point by point with a teacher as backup, a tutor that answers from notes, and five virtual labs. The earlier prototype is not included in this repository. Scope and design: [DEVELOPMENT_PLAN.md](./DEVELOPMENT_PLAN.md).
 
 ## Run
 
@@ -32,12 +32,47 @@ export MEDHA_PRICE_IN=3600 MEDHA_PRICE_OUT=30000   # paisa per million tokens: s
 
 The Gemini path has been tested with simulated replies only, not with a live key.
 
-## Test
+## Development setup that keeps the packages
+
+`setup.sh` is meant for trying the app: it deletes the installed packages when it stops. For development, install once and keep the packages:
 
 ```bash
-# with the app running, in a second terminal
-(cd backend && .venv/bin/python -m pytest -q)
-(cd frontend && npm run build)
+cd backend
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m uvicorn app.main:app --port 8003 --reload
+
+cd ../frontend
+npm ci
+npm run dev
+```
+
+Environment variables are listed in [backend/.env.example](backend/.env.example). The backend reads them from the environment; it does not load a `.env` file by itself.
+
+## Database migrations
+
+The backend uses Alembic. On startup it upgrades the database to the latest migration. A database created by an older version (tables but no `alembic_version`) gets any missing tables and is marked as up to date.
+
+```bash
+cd backend
+.venv/bin/alembic upgrade head                              # apply migrations
+.venv/bin/alembic revision --autogenerate -m "describe it"   # after changing models
+.venv/bin/alembic check                                     # fails if models and migrations differ
+```
+
+## Test and checks
+
+```bash
+cd backend
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt ruff
+.venv/bin/python -m pytest -q
+.venv/bin/ruff check .
+
+cd ../frontend
+npm ci
+npm run lint
+npm run format:check
+npm run build
 ```
 
 ## Production

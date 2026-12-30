@@ -34,7 +34,8 @@ def signup(client, **kw):
 def test_answer_key_is_right():
     """Recomputes every numerical key instead of trusting it."""
     key = {q["id"]: q["en"]["options"][q["answer"]] for q in MCQ}
-    num = lambda i: float(key[i].split()[0].rstrip("%"))
+    def num(i):
+        return float(key[i].split()[0].rstrip("%"))
     assert num("ph-m1") == (12 - 2) / 4 and num("ph-m2") == .5 * 10 * 9 and num("ph-f1") == (20 - 8) / 4 and num("ph-e1") == .5 * 5 * 36
     assert num("ph-e2") == 100 * 3000 / 5000 and num("ph-c1") == pytest.approx(1 / (1 / 6 + 1 / 12)) and num("ph-c2") == 12 / 6 and num("ph-w1") == 330 / 440
     assert num("ph-w2") == pytest.approx(1 / (1 / 10 - 1 / 30)) and num("ch-m1") == 22 / 44 and num("ch-m2") == pytest.approx(.2 * .025) and num("ch-a2") == pytest.approx(1000 * 2 * .1 * .01 / .05)
