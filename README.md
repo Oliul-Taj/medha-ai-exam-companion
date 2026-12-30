@@ -9,6 +9,15 @@ Medha AI is a study app for students in Bangladesh preparing for SSC and HSC boa
 
 Built in June 2026.
 
+## Status and comparison
+
+- **Status:** Local `v2` FastAPI + React/TypeScript PWA prototype; not deployed to a public URL.
+- **Collaboration:** Collaboration is invited — open an issue or pull request, or reach out via my [GitHub profile](https://github.com/Oliul-Taj).
+- **Comparison:** Compared to video-first platforms such as [Khan Academy](https://www.khanacademy.org/), [10 Minute School](https://10minuteschool.com/), and [Shikho](https://shikho.com/), Medha AI pairs Bangladesh NCTB SSC/HSC and O/A-Level practice with deterministic rubric and unit-tolerance answer-script grading (`marking.py`), interactive virtual labs, and optional Gemini tutoring.
+- **Measured benchmark:** Running `v2/backend/app/services/marking.py` (`mark`, 3-point rubric with keyword groups and numeric/unit tolerance) via [`benchmarks/bench_marking.py`](benchmarks/bench_marking.py) grades 5,000 scripts in 224.93 ms (22.2k scripts/s, 45.0 µs/script) locally with zero LLM token cost.
+
+![Medha AI v2 rubric marking benchmark](assets/benchmark-marking.png)
+
 ## v2 Application (`v2/`)
 
 The full-stack v2 implementation is in [`v2/`](v2/): a FastAPI backend and React + TypeScript PWA frontend with board-exam practice, rubric-based written answer evaluation, offline support, teacher/admin workflows, and optional Gemini AI integration.
