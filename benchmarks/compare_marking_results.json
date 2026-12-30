@@ -1,0 +1,26 @@
+{
+  "Medha AI rubric marking": {
+    "answers": 37,
+    "exact_mark_matches": 34,
+    "exact_mark_agreement_pct": 91.9,
+    "within_1_mark_pct": 100.0,
+    "mean_abs_error_marks": 0.08,
+    "ms_for_all_answers": 8.41
+  },
+  "Exact match": {
+    "answers": 37,
+    "exact_mark_matches": 17,
+    "exact_mark_agreement_pct": 45.9,
+    "within_1_mark_pct": 62.2,
+    "mean_abs_error_marks": 1.32,
+    "ms_for_all_answers": 1.03
+  },
+  "Keyword match": {
+    "answers": 37,
+    "exact_mark_matches": 22,
+    "exact_mark_agreement_pct": 59.5,
+    "within_1_mark_pct": 81.1,
+    "mean_abs_error_marks": 0.65,
+    "ms_for_all_answers": 1.49
+  }
+}

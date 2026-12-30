@@ -18,6 +18,12 @@ Built in June 2026.
 
 ![Medha AI v2 rubric marking benchmark](assets/benchmark-marking.png)
 
+- **Side-by-side with simple graders:** [`benchmarks/compare_marking.py`](benchmarks/compare_marking.py) marks the same 37 hand-labelled answers to 6 written questions with Medha's rubric marking, an exact-match grader and a keyword-overlap grader. Medha gave the exact hand mark for 91.9% of answers, against 59.5% for keyword matching (54% higher) and 45.9% for exact match.
+
+![Medha AI marking vs exact-match and keyword baselines](assets/compare-marking.png)
+
+![Terminal output of the Medha AI marking comparison](assets/compare-marking-terminal.png)
+
 ## v2 Application (`v2/`)
 
 The full-stack v2 implementation is in [`v2/`](v2/): a FastAPI backend and React + TypeScript PWA frontend with board-exam practice, rubric-based written answer evaluation, offline support, teacher/admin workflows, and optional Gemini AI integration.

@@ -1,0 +1,5 @@
+37 hand-labelled answers to 6 written questions
+method                        exact mark  within 1  mean error
+Medha AI rubric marking            91.9%    100.0%        0.08
+Exact match                        45.9%     62.2%        1.32
+Keyword match                      59.5%     81.1%        0.65

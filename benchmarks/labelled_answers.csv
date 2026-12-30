@@ -1,0 +1,38 @@
+question_id,answer,marks
+wr-e1,"(a) PE = mgh = 10 × 9.8 × 50 = 4900 J. (b) Total energy is conserved, so KE + PE = 4900 J. When KE = PE, PE is half the total, so the height is half: 25 m.",4
+wr-e1,"Potential energy is m*g*h = 10*9.8*50 = 4900 J. Energy is conserved, so halfway down half of it is kinetic, at 25 m.",4
+wr-e1,"PE = 4900 J. The total energy stays the same. KE equals PE at 25 m.",3
+wr-e1,"PE = mgh = 4900. Height = 25 m.",2
+wr-e1,"PE = mgh = 10 x 9.8 x 50 = 4900 J. Energy is not conserved here, so I cannot say.",2
+wr-e1,"The potential energy is 500 J and the height is 10 m.",0
+wr-e1,"I don't know",0
+wr-c1,"1/R = 1/3 + 1/6 = 1/2, so the pair is 2 Ω. Total = 2 + 4 = 6 Ω. I = V/R = 12/6 = 2 A.",4
+wr-c1,"For the parallel part, product over sum: 3*6/(3+6) = 2 ohm. Adding the series resistor gives a total of 6 ohm, so the current is 12/6 = 2 A.",4
+wr-c1,"The parallel combination is 2 Ω and the total resistance is 6 Ω. Current = 2 A.",3
+wr-c1,"1/R = 1/3 + 1/6, R = 2 Ω. Total resistance = 2 + 4 = 6 Ω.",3
+wr-c1,"Total resistance = 3 + 6 + 4 = 13 ohm, current = 12/13 = 0.92 A.",0
+wr-c1,"",0
+wr-f1,"At first weight is greater than air resistance, so she accelerates. As speed increases, air resistance increases. When it equals her weight, the resultant force is zero, so there is no acceleration and she falls at constant (terminal) velocity.",4
+wr-f1,"Gravity pulls her down more than drag holds her back at the start, so she speeds up. Drag grows as she goes faster until the forces balance and the speed stays the same.",4
+wr-f1,"Air resistance increases with speed until it equals her weight. Then the resultant force is zero and she falls at constant speed.",3
+wr-f1,"She reaches terminal velocity.",1
+wr-f1,"The parachute opens and slows her down.",0
+wr-f1,"Weight and air resistance are balanced from the very beginning.",1
+wr-a1,"Moles NaOH = 0.100 × 25/1000 = 0.0025. Moles H₂SO₄ = 0.0025 ÷ 2 = 0.00125. Concentration = 0.00125 ÷ 0.0200 = 0.0625 mol/dm³.",3
+wr-a1,"n(NaOH) = 0.0025 mol. Acid moles = 0.00125 mol because of the 2:1 ratio. c = 0.00125/0.02 = 0.0625 mol/dm3.",3
+wr-a1,"The concentration of the acid is 0.0625 mol/dm³.",1
+wr-a1,"Moles of NaOH = 0.0025. Concentration = 0.0025 / 0.020 = 0.125 mol/dm³.",1
+wr-a1,"0.1 mol/dm3",0
+wr-a1,"not sure",0
+wr-r1,"Particles gain kinetic energy and move faster, so they collide more often. More of the collisions have at least the activation energy, so more are successful each second.",3
+wr-r1,"The particles have more energy and move faster. They collide more frequently, and a larger share of collisions reach the activation energy.",3
+wr-r1,"Particles move faster and collide more often.",2
+wr-r1,"More collisions are successful because more particles have energy above the activation energy.",1
+wr-r1,"Heat makes the reaction faster.",0
+wr-r1,"The particles slow down, so there are fewer collisions.",0
+wr-m1,"dy/dx = 3x² − 6x − 9 = 0, so x² − 2x − 3 = 0, (x − 3)(x + 1) = 0, x = 3 or x = −1. d²y/dx² = 6x − 6: at x = 3 it is 12, a minimum; at x = −1 it is −12, a maximum.",4
+wr-m1,"dy/dx = 3x^2 - 6x - 9. Set it equal to zero: x = 3 and x = -1. Second derivative 6x - 6 shows x = 3 is a minimum and x = -1 is a maximum.",4
+wr-m1,"3x^2 - 6x - 9 = 0 gives x = 3, x = -1.",3
+wr-m1,"x = 3 is a minimum and x = -1 is a maximum.",1
+wr-m1,"The stationary points are x = 1 and x = 2.",0
+wr-m1,"differentiate and set to zero",0
